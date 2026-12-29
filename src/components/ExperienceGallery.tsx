@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
+import { LuArrowUpRight, LuX } from 'react-icons/lu';
 import { useLanguage } from '../i18n';
 import './ExperienceGallery.css';
 
 export type ExperienceImage = {
   src: string;
+  preview: string;
   alt: string;
   caption: string;
   fit?: 'contain' | 'cover';
@@ -91,6 +93,12 @@ export function ExperienceGallery({ name, images }: ExperienceGalleryProps) {
     });
   }
 
+  function showOriginal(event: React.SyntheticEvent<HTMLImageElement>, image: ExperienceImage) {
+    if (event.currentTarget.getAttribute('src') === image.preview) {
+      event.currentTarget.src = image.src;
+    }
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (!hasMultiple || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -135,7 +143,8 @@ export function ExperienceGallery({ name, images }: ExperienceGalleryProps) {
           onClick={() => setIsOpen(true)}
         >
           <img
-            src={currentImage.src}
+            src={currentImage.preview}
+            onError={(event) => showOriginal(event, currentImage)}
             alt={currentAlt}
             loading="lazy"
             decoding="async"
@@ -186,7 +195,8 @@ export function ExperienceGallery({ name, images }: ExperienceGalleryProps) {
               onClick={() => setSelectedIndex(index)}
             >
               <img
-                src={image.src}
+                src={image.preview}
+                onError={(event) => showOriginal(event, image)}
                 alt={image.alt || `${name} · ${labels.image} ${index + 1}`}
                 loading="lazy"
                 decoding="async"
@@ -218,7 +228,7 @@ export function ExperienceGallery({ name, images }: ExperienceGalleryProps) {
                 rel="noreferrer"
                 aria-label={`${labels.original} (${labels.newTab})`}
               >
-                {labels.original} <span aria-hidden="true">↗</span>
+                {labels.original} <LuArrowUpRight aria-hidden="true" size={16} />
               </a>
               <button
                 className="experience-gallery-close"
@@ -227,7 +237,7 @@ export function ExperienceGallery({ name, images }: ExperienceGalleryProps) {
                 onClick={() => setIsOpen(false)}
                 autoFocus
               >
-                <span aria-hidden="true">×</span>
+                <LuX aria-hidden="true" size={22} />
               </button>
             </div>
             <div className="experience-gallery-full-image">

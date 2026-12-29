@@ -97,6 +97,7 @@ const photos: Partial<Record<Experience['id'], ProjectPhoto[]>> = {
 export function getProjectImages(id: Experience['id'], language: Language): ExperienceImage[] {
   return (photos[id] ?? []).map((photo) => ({
     src: `/images/projects/${photo.file}`,
+    preview: `/images/previews/${photo.file.replace(/\.[^.]+$/, '.webp')}`,
     alt: photo[language],
     caption: photo[language],
     fit: photo.fit,
